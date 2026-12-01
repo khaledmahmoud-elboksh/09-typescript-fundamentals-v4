@@ -32,7 +32,7 @@ const bx: Box = { width: 10, height: 20 };
 // (c) prediction: redeclaring a type alias with the same name is not allowed — aliases are closed.
 //     result: ✗ error TS2300: Duplicate identifier 'AliasBox'.
 type AliasBox = { width: number };
-type AliasBox = { height: number };
+// type AliasBox = { height: number };
 
 // (d) prediction: a type alias can be recursive — number | Array<NestedNumbers>.
 //     A sum function must recurse: if it's a number return it; if it's an array, recurse on each item.
@@ -59,15 +59,103 @@ const [row] = rows;
 row.count = 3; // Allowed or error?
 // row = { count: 4 }; // Allowed or error?
 
-const person = {
-  name: "Khalid",
-  address: { city: "Cairo" },
+// const person = {
+//   name: "Khalid",
+//   address: { city: "Cairo" },
+// };
+
+// const copy = { ...person };
+// console.log(copy);
+// copy.name = "Mona";
+// copy.address.city = "Giza";
+
+// console.log(person.name); // ?
+// console.log(person.address.city); // ?
+
+type User = {
+  name: string;
+  age: number;
+  active: boolean;
 };
 
-const copy = { ...person };
-console.log(copy);
-copy.name = "Mona";
-copy.address.city = "Giza";
+type Users = User[];
+type Item = Users[number]; // User
 
-console.log(person.name); // ?
-console.log(person.address.city); // ?
+type Pair = [string, number];
+type First = Pair[0]; // string
+type Either = Pair[number]; // string | number
+
+const router = { routes: ["/", "/about"] as const };
+type R = typeof router;
+
+type Route = R["routes"][number];
+
+export type RegisteredRouter = Register extends { router: infer R } ? R : any;
+declare module "./drill.js" {
+  interface Register {
+    router: typeof router;
+  }
+}
+// inside 'lib'
+export interface Register {}
+
+type Person = { age: number; name: string; alive: boolean };
+
+const field = "age";
+type P = Person[typeof field];
+
+const nav = { links: ["home", "blog"] };
+type L = (typeof nav)["links"][number];
+
+function invokeInFourSeconds(callback: () => undefined): void {
+  const x = callback();
+  console.log(typeof x, "XXXXXXX");
+  const timer = setTimeout(() => x, 4000);
+  console.log(timer);
+}
+function invokeInFiveSeconds(callback: () => void): void {
+  const x = callback;
+  setTimeout(x, 5000);
+}
+
+const values: number[] = [];
+invokeInFourSeconds(() => {
+  values.push(4);
+});
+invokeInFiveSeconds(() => values.push(4));
+
+class Dog {
+  constructor(public name?: string) {}
+}
+
+const a: Dog = new Dog("Rex");
+const b: Dog = new Dog();
+console.log(a, b);
+
+function first<T>(arr: T[]): T {
+  return arr[0];
+}
+
+const x = first([1, "a"]);
+
+function len(x: string): number;
+function len(x: any[]): number;
+function len(x: boolean): void;
+function len(x: any): number {
+  return x.length;
+}
+
+len(true);
+
+function pad(x: string): string;
+function pad(x: boolean): string;
+function pad(x: string | number): string {
+  return String(x);
+}
+
+pad(5);
+
+declare function g(x: string | number): "any";
+declare function g(x: string): "str";
+
+const r = g("hi");
